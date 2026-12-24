@@ -1,0 +1,29 @@
+name: prune-r2
+
+# Manual run of the R2 updater-bucket prune that the release workflow does after
+# each publish (scripts/prune-r2.mjs): keeps latest.json and the newest 2
+# versions. Also checks that the CLOUDFLARE_API_TOKEN secret can list and delete.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List what would be deleted, delete nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Prune old versions from R2
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          BUCKET: ${{ vars.R2_BUCKET }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node scripts/prune-r2.mjs
