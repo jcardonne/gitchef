@@ -348,6 +348,19 @@ jobs:
             "${BUCKET}/latest.json" --file latest.json \
             --content-type application/json --remote
 
+      # Without this the bucket grows ~100 MB per release forever (r2 is free
+      # only up to 10 GB for the whole account). Runs after latest.json points at
+      # the new version, keeps the newest 2 (current + rollback), and must never
+      # fail a release that is already live, hence continue-on-error.
+      - name: Prune old versions from R2
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          BUCKET: ${{ vars.R2_BUCKET }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: node scripts/prune-r2.mjs
+
   # The Release is created as a draft (see "Hide the release until the bundles
   # exist") and only becomes visible here, once every bundle is attached and the
   # updater manifest is live on R2. Ordering matters: `publish` writes

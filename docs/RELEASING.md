@@ -131,7 +131,10 @@ On every push to `main`, the `release` workflow runs `semantic-release`, which:
    Windows, and Linux on a **pinned Rust toolchain**; attaches the user-facing
    installers (`.dmg`, `.msi`, `-setup.exe`, `.AppImage`, `.deb`) to the GitHub
    Release; assembles `latest.json`; and uploads the updater artifacts to R2 via
-   `wrangler` (bundles under `<bucket>/vx.y.z/`, `latest.json` at the root).
+   `wrangler` (bundles under `<bucket>/vx.y.z/`, `latest.json` at the root), then
+   `scripts/prune-r2.mjs` deletes every version but the newest two (current +
+   one to roll back to), so the bucket stays under the R2 free tier. The
+   `CLOUDFLARE_API_TOKEN` therefore needs object list + delete, not only put.
 
 Within a minute of the run finishing, every older GitChef self-updates on its
 next launch.
